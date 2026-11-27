@@ -45,7 +45,7 @@ const Title = () => {
 			// const latestScript = await getScript();
 
 			// call api
-			await updateScriptTitle(script._id, {
+			const updatedScript = await updateScriptTitle(script._id, {
 				title: newTitle,
 				clientId: "neha-b-1", // from localhost
 				expectedVersion: script.version,
@@ -55,6 +55,7 @@ const Title = () => {
 				setActiveScript({
 					...script,
 					title: newTitle,
+					version: updatedScript.data.version,
 				}),
 			);
 		} catch (err) {
