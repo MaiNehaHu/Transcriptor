@@ -11,8 +11,14 @@ import {
 import ModalWrapper from "@/ui/modal/ModalWrapper";
 import ModalHeader from "@/ui/modal/ModalHeader";
 import CancelBtn from "@/ui/button/CancelBtn";
+import {
+	editCharacterDetails,
+	removeFromCharacterList,
+} from "@/store/slices/charactersSlice";
+import { useDispatch } from "react-redux";
 
 const EditCharacterModal = ({ closeModal, characterId, scriptId }) => {
+	const dispatch = useDispatch();
 	const [name, setName] = useState("");
 	const [role, setRole] = useState("");
 	const [character, setCharacter] = useState();
@@ -25,7 +31,13 @@ const EditCharacterModal = ({ closeModal, characterId, scriptId }) => {
 
 			const data = { name, role };
 
-			await updateCharacter(scriptId, characterId, data);
+			const updatedCharacter = await updateCharacter(
+				scriptId,
+				characterId,
+				data,
+			);
+
+			dispatch(editCharacterDetails(updatedCharacter.data));
 		} catch (err) {
 			console.log("Failed to update character: ", err.message);
 			throw new Error("Failed to update character");
@@ -37,6 +49,8 @@ const EditCharacterModal = ({ closeModal, characterId, scriptId }) => {
 	async function handleDeleteCharacter() {
 		try {
 			await deleteCharacter(scriptId, characterId);
+
+			dispatch(removeFromCharacterList(characterId));
 		} catch (err) {
 			console.log("Failed to update character: ", err.message);
 			throw new Error("Failed to update character");
@@ -118,11 +132,15 @@ const EditCharacterModal = ({ closeModal, characterId, scriptId }) => {
 					type="submit"
 					className="px-6 py-2 cursor-pointer text-white rounded-xl bg-blue-600"
 					onClick={saveCharacterUpdate}
+					disabled={!name || !role}
 				>
 					Save
 				</button>
 
-				<CancelBtn handleClose={handleDeleteCharacter}>
+				<CancelBtn
+					disabled={!name || !role}
+					handleClose={handleDeleteCharacter}
+				>
 					Delete
 				</CancelBtn>
 			</div>

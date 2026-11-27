@@ -7,14 +7,19 @@ import ModalHeader from "@/ui/modal/ModalHeader";
 import CancelBtn from "@/ui/button/CancelBtn";
 
 import { createCharacter } from "@/services/characterService";
+import { useDispatch } from "react-redux";
+import { addToCharacterList } from "@/store/slices/charactersSlice";
 
 const AddCharacterModal = ({ closeModal, scriptId }) => {
+	const dispatch = useDispatch();
 	const [name, setName] = useState("");
 	const [role, setRole] = useState("");
 
 	async function handleAddCharacter() {
 		try {
-			await createCharacter(scriptId, { name, role });
+			const character = await createCharacter(scriptId, { name, role });
+
+			dispatch(addToCharacterList(character.data));
 		} catch (err) {
 			console.log("Failed to update character: ", err.message);
 			throw new Error("Failed to update character");
