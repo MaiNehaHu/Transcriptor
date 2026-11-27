@@ -2,7 +2,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // get characters
 const getAllCharacters = async (scriptId) => {
-	const response = await fetch(`${API_URL}/characters/${scriptId}`);
+	const response = await fetch(`${API_URL}/api/characters/${scriptId}`);
 
 	if (!response.ok) {
 		throw new Error("Failed to fetch characters");
@@ -15,7 +15,7 @@ const getAllCharacters = async (scriptId) => {
 
 const getCharacterById = async (characterId) => {
 	const response = await fetch(
-		`${API_URL}/characters/character/${characterId}`,
+		`${API_URL}/api/characters/character/${characterId}`,
 	);
 
 	const result = await response.json();
@@ -28,7 +28,7 @@ const getCharacterById = async (characterId) => {
 };
 
 const createCharacter = async (scriptId, data) => {
-	const response = await fetch(`${API_URL}/scripts/${scriptId}`, {
+	const response = await fetch(`${API_URL}/api/scripts/${scriptId}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(data),
@@ -45,7 +45,7 @@ const createCharacter = async (scriptId, data) => {
 
 const updateCharacter = async (scriptId, characterId, data) => {
 	const response = await fetch(
-		`${API_URL}/scripts/${scriptId}/characters/${characterId}`,
+		`${API_URL}/api/scripts/${scriptId}/characters/${characterId}`,
 		{
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
@@ -64,7 +64,7 @@ const updateCharacter = async (scriptId, characterId, data) => {
 
 const deleteCharacter = async (scriptId, characterId) => {
 	const response = await fetch(
-		`${API_URL}/scripts/${scriptId}/characters/${characterId}`,
+		`${API_URL}/api/scripts/${scriptId}/characters/${characterId}`,
 		{
 			method: "DELETE",
 		},

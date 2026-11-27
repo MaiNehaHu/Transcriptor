@@ -2,7 +2,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // only 1 script
 const getScript = async () => {
-	const response = await fetch(`${API_URL}/scripts`, {
+	const response = await fetch(`${API_URL}/api/scripts`, {
 		cache: "no-store",
 	});
 
@@ -17,7 +17,7 @@ const getScript = async () => {
 
 // update script -> title, content
 const updateScriptContent = async (scriptId, data) => {
-	const response = await fetch(`${API_URL}/scripts/${scriptId}/content`, {
+	const response = await fetch(`${API_URL}/api/scripts/${scriptId}/content`, {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(data),
@@ -33,7 +33,7 @@ const updateScriptContent = async (scriptId, data) => {
 };
 
 const updateScriptTitle = async (scriptId, body) => {
-	const response = await fetch(`${API_URL}/scripts/${scriptId}/title`, {
+	const response = await fetch(`${API_URL}/api/scripts/${scriptId}/title`, {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
@@ -50,11 +50,14 @@ const updateScriptTitle = async (scriptId, body) => {
 
 // acquire title lock
 const acquireTitleLock = async (scriptId, clientId) => {
-	const response = await fetch(`${API_URL}/scripts/${scriptId}/title-lock`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ clientId }),
-	});
+	const response = await fetch(
+		`${API_URL}/api/scripts/${scriptId}/title-lock`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ clientId }),
+		},
+	);
 
 	const result = await response.json();
 
@@ -67,11 +70,14 @@ const acquireTitleLock = async (scriptId, clientId) => {
 
 // release title lock
 const releaseTitleLock = async (scriptId, clientId) => {
-	const response = await fetch(`${API_URL}/scripts/${scriptId}/title-lock`, {
-		method: "DELETE",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ clientId }),
-	});
+	const response = await fetch(
+		`${API_URL}/api/scripts/${scriptId}/title-lock`,
+		{
+			method: "DELETE",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ clientId }),
+		},
+	);
 
 	const result = await response.json();
 
