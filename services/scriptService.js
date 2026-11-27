@@ -18,7 +18,7 @@ const getScript = async () => {
 // update script -> title, content
 const updateScriptContent = async (scriptId, data) => {
 	const response = await fetch(`${API_URL}/scripts/${scriptId}/content`, {
-		method: "PUT",
+		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(data),
 	});
@@ -34,7 +34,7 @@ const updateScriptContent = async (scriptId, data) => {
 
 const updateScriptTitle = async (scriptId, body) => {
 	const response = await fetch(`${API_URL}/scripts/${scriptId}/title`, {
-		method: "PUT",
+		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
