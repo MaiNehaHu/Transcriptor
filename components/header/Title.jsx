@@ -16,7 +16,7 @@ import { MicAudioLinesIcon } from "lucide-react";
 const Title = () => {
 	const router = useRouter();
 	const dispatch = useDispatch();
-	const script = useSelector((state) => state.script);
+	const script = useSelector((state) => state.script.script);
 
 	const title = script ? script.title : "";
 	const [editing, setEditing] = useState(false);

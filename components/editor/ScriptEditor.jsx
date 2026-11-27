@@ -13,7 +13,11 @@ import TipTap from "@/ui/editor/TipTap";
 
 import { getScript, updateScriptContent } from "@/services/scriptService";
 import { clearSelectedCharacter } from "@/store/slices/editorSlice";
-import { setActiveScript } from "@/store/slices/activeScript";
+import {
+	setActiveScript,
+	setScriptFetchFailed,
+	setScriptLoading,
+} from "@/store/slices/activeScript";
 
 const savingResult = {
 	SAVED: "Saved",
@@ -26,7 +30,9 @@ const ScriptEditor = () => {
 	// we have to maintaine timer
 	const router = useRouter();
 	const dispatch = useDispatch();
-	const script = useSelector((state) => state.script);
+	const { script, loadingScript, failedScriptFetching } = useSelector(
+		(state) => state.script,
+	);
 	const selectedCharacter = useSelector(
 		(state) => state.editor.selectedCharacterName,
 	);
@@ -34,8 +40,8 @@ const ScriptEditor = () => {
 	const saveTimer = useRef(null);
 	const [saveStatus, setSaveStatus] = useState("");
 	const [isDictatorModalOpen, setIsDictatorModalOpen] = useState(false);
-	const [errorInfetching, setErrorInFetching] = useState(false);
-	const [loadingStatus, setLoadingStatus] = useState(false);
+	// const [errorInfetching, setErrorInFetching] = useState(false);
+	// const [loadingStatus, setLoadingStatus] = useState(false);
 
 	async function handleScriptSave(editorJSON) {
 		try {
@@ -121,18 +127,23 @@ const ScriptEditor = () => {
 	useEffect(() => {
 		async function fetchScript() {
 			try {
-				setLoadingStatus(true);
-				setErrorInFetching(false);
+				// setLoadingStatus(true);
+				dispatch(setScriptLoading(true));
+
+				// setErrorInFetching(false);
+				dispatch(setScriptFetchFailed(false));
 
 				const activeScript = await getScript();
 
 				dispatch(setActiveScript(activeScript));
 			} catch (error) {
-				setErrorInFetching(true);
+				// setErrorInFetching(true);
+				dispatch(setScriptFetchFailed(false));
 
 				console.log("Error in fetching script: ", error);
 			} finally {
-				setLoadingStatus(false);
+				// setLoadingStatus(false);
+				dispatch(setScriptLoading(true));
 			}
 		}
 
@@ -154,9 +165,9 @@ const ScriptEditor = () => {
 		);
 	}, [script?._id, script, editor]);
 
-	if (loadingStatus) return <ScriptEditorSkeleton />;
+	if (loadingScript) return <ScriptEditorSkeleton />;
 
-	if (errorInfetching) return <p>Something Went Wrong!</p>;
+	if (failedScriptFetching) return <p>Something Went Wrong!</p>;
 
 	return (
 		script && (

@@ -12,11 +12,13 @@ import { setCharactersList } from "@/store/slices/charactersSlice";
 
 const CharacterList = () => {
 	const dispatch = useDispatch();
-	const script = useSelector((state) => state.script);
+	const { script, loadingScript, failedScriptFetching } = useSelector(
+		(state) => state.script,
+	);
 	const characters = useSelector((state) => state.charactersList);
 
 	const [errorInFetching, setErrorInFetching] = useState(false);
-	const [loadingStatus, setLoadingStatus] = useState(false);
+	const [loadingCharacter, setLoadingStatus] = useState(false);
 
 	useEffect(() => {
 		async function fetchCharacters() {
@@ -41,9 +43,10 @@ const CharacterList = () => {
 		fetchCharacters();
 	}, [script?._id, dispatch]);
 
-	if (loadingStatus) return <CharactersSkeleton />;
+	if (loadingScript || (loadingCharacter && !failedScriptFetching))
+		return <CharactersSkeleton />;
 
-	if (errorInFetching)
+	if (failedScriptFetching || errorInFetching)
 		return (
 			<div className="h-full flex items-center justify-center">
 				<p>Something Went Wrong!</p>
