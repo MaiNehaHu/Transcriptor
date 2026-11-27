@@ -30,9 +30,11 @@ const ScriptEditor = () => {
 	// we have to maintaine timer
 	const router = useRouter();
 	const dispatch = useDispatch();
-	const { script, loadingScript, failedScriptFetching } = useSelector(
-		(state) => state.script,
-	);
+	const {
+		data: script,
+		loadingScript,
+		failedScriptFetching,
+	} = useSelector((state) => state.script);
 	const selectedCharacter = useSelector(
 		(state) => state.editor.selectedCharacterName,
 	);
