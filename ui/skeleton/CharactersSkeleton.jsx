@@ -7,7 +7,7 @@ const CharactersSkeleton = () => {
 				{Array.from({ length: 3 }).map((_, index) => {
 					return (
 						<div
-							className="lg:w-full lg:min-w-full min-w-[150px] lg:min-h-[70px] min-h-[90px] lg:shrink-0  bg-blue-50 dark:bg-black/50 dark:text-white text-black md:py-3 py-2 md:px-4 px-3 rounded-md border border-transparent dark:border-black"
+							className="lg:w-full lg:min-w-full min-w-[150px] lg:min-h-[70px] min-h-[76px] lg:shrink-0  bg-blue-50 dark:bg-black/50 dark:text-white text-black md:py-3 py-2 md:px-4 px-3 rounded-md border border-transparent dark:border-black"
 							key={index}
 						></div>
 					);
