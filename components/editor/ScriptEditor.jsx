@@ -138,7 +138,7 @@ const ScriptEditor = () => {
 				dispatch(setActiveScript(activeScript));
 			} catch (error) {
 				// setErrorInFetching(true);
-				dispatch(setScriptFetchFailed(false));
+				dispatch(setScriptFetchFailed(true));
 
 				console.log("Error in fetching script: ", error);
 			} finally {
