@@ -1,11 +1,12 @@
 "use client";
 
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { getAllCharacters } from "@/services/characterService";
 import Character from "@/components/characters/Character";
 import ListWrapper from "@/components/characters/ListWrapper";
+import CharactersSkeleton from "@/ui/skeleton/CharactersSkeleton";
 
 import { setCharactersList } from "@/store/slices/charactersSlice";
 
@@ -14,27 +15,46 @@ const CharacterList = () => {
 	const script = useSelector((state) => state.script);
 	const characters = useSelector((state) => state.charactersList);
 
+	const [errorInFetching, setErrorInFetching] = useState(false);
+	const [loadingStatus, setLoadingStatus] = useState(false);
+
 	useEffect(() => {
 		async function fetchCharacters() {
 			try {
-				if (!script) return;
+				if (!script?._id) return;
+
+				setLoadingStatus(true);
+				setErrorInFetching(false);
 
 				const charactersList = await getAllCharacters(script._id);
 
 				dispatch(setCharactersList(charactersList.data));
 			} catch (error) {
+				setErrorInFetching(true);
+
 				console.log("Error fetching characters: ", error);
+			} finally {
+				setLoadingStatus(false);
 			}
 		}
 
 		fetchCharacters();
-	}, [script, dispatch]);
+	}, [script?._id, dispatch]);
+
+	if (loadingStatus) return <CharactersSkeleton />;
+
+	if (errorInFetching)
+		return (
+			<div className="h-full flex items-center justify-center">
+				<p>Something Went Wrong!</p>
+			</div>
+		);
 
 	return (
-		<>
-			<ListWrapper>
-				{characters.length > 0 &&
-					characters.map(({ name, role, _id }) => {
+		characters.length > 0 && (
+			<>
+				<ListWrapper>
+					{characters.map(({ name, role, _id }) => {
 						return (
 							<Character
 								name={name}
@@ -44,8 +64,9 @@ const CharacterList = () => {
 							/>
 						);
 					})}
-			</ListWrapper>
-		</>
+				</ListWrapper>
+			</>
+		)
 	);
 };
 

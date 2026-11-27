@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import {
 	acquireTitleLock,
-	getScript,
+	// getScript,
 	releaseTitleLock,
 	updateScriptTitle,
 } from "@/services/scriptService";
@@ -42,13 +42,13 @@ const Title = () => {
 
 			if (newTitle == title) return;
 
-			const latestScript = await getScript();
+			// const latestScript = await getScript();
 
 			// call api
 			await updateScriptTitle(script._id, {
 				title: newTitle,
 				clientId: "neha-b-1", // from localhost
-				expectedVersion: latestScript.version,
+				expectedVersion: script.version,
 			});
 
 			dispatch(

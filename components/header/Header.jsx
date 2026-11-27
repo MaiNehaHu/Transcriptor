@@ -7,7 +7,9 @@ const Header = () => {
 			{/* title of the script */}
 			<Title />
 
-			<h1 className="font-bold text-xl sm:block hidden">Script Editor</h1>
+			<h1 className="font-bold text-xl sm:block hidden py-2">
+				Script Editor
+			</h1>
 			<div className="sm:hidden block">
 				<MicAudioLinesIcon className="text-black dark:text-white my-2" />
 			</div>

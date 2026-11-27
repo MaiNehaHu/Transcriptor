@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import DictatorModal from "@/components/dictation/DictatorModal";
+import ScriptEditorSkeleton from "@/ui/skeleton/ScriptEditorSkeleton";
 import TipTap from "@/ui/editor/TipTap";
 
 import { getScript, updateScriptContent } from "@/services/scriptService";
@@ -33,12 +34,14 @@ const ScriptEditor = () => {
 	const saveTimer = useRef(null);
 	const [saveStatus, setSaveStatus] = useState("");
 	const [isDictatorModalOpen, setIsDictatorModalOpen] = useState(false);
+	const [errorInfetching, setErrorInFetching] = useState(false);
+	const [loadingStatus, setLoadingStatus] = useState(false);
 
 	async function handleScriptSave(editorJSON) {
 		try {
 			setSaveStatus(savingResult.PROCESS);
 
-			await updateScriptContent(script._id, {
+			const response = await updateScriptContent(script._id, {
 				content: editorJSON,
 				expectedVersion: script.version,
 			});
@@ -47,14 +50,15 @@ const ScriptEditor = () => {
 				setActiveScript({
 					...script,
 					content: editorJSON,
+					version: response.data.version,
 				}),
 			);
-
-			setSaveStatus(savingResult.SAVED);
 		} catch (error) {
 			setSaveStatus(savingResult.FAIL);
 			console.log("Failed to save script: ", error);
 		} finally {
+			setSaveStatus(savingResult.SAVED);
+
 			router.refresh();
 
 			setTimeout(() => {
@@ -117,11 +121,18 @@ const ScriptEditor = () => {
 	useEffect(() => {
 		async function fetchScript() {
 			try {
+				setLoadingStatus(true);
+				setErrorInFetching(false);
+
 				const activeScript = await getScript();
 
 				dispatch(setActiveScript(activeScript));
 			} catch (error) {
+				setErrorInFetching(true);
+
 				console.log("Error in fetching script: ", error);
+			} finally {
+				setLoadingStatus(false);
 			}
 		}
 
@@ -143,44 +154,48 @@ const ScriptEditor = () => {
 		);
 	}, [script?._id, script, editor]);
 
-	if (!script) return <p>Loading...</p>;
+	if (loadingStatus) return <ScriptEditorSkeleton />;
+
+	if (errorInfetching) return <p>Something Went Wrong!</p>;
 
 	return (
-		<>
-			{saveStatus && (
-				<p
-					className={`absolute px-3 py-2 m-3 rounded-xl right-0 md:top-0 bottom-0 h-fit dark:text-white ${
-						savingResult.SAVED == "Saved"
-							? "md:text-base text-sm border border-green-500 bg-green-200 dark:bg-green-800"
-							: savingResult.FAIL
-								? "border border-red-500 bg-red-100 dark:bg-red-800"
-								: "border border-gray-400 bg-white dark:bg-black"
-					}`}
+		script && (
+			<>
+				{saveStatus && (
+					<p
+						className={`absolute px-3 py-2 m-3 rounded-xl right-0 md:top-0 bottom-0 h-fit dark:text-white ${
+							savingResult.SAVED === saveStatus
+								? "md:text-base text-sm border border-green-500 bg-green-200 dark:bg-green-800"
+								: savingResult.FAIL === saveStatus
+									? "border border-red-500 bg-red-100 dark:bg-red-800"
+									: "border border-gray-400 bg-white dark:bg-black"
+						}`}
+					>
+						{saveStatus}
+					</p>
+				)}
+
+				<button
+					onClick={handleShowDictatorModal}
+					className="md:absolute relative md:m-3 m-0 left-0 top-0 flex flex-row items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-full cursor-pointer border border-transparent hover:border-white hover:bg-blue-700 transition "
 				>
-					{saveStatus}
-				</p>
-			)}
+					Dictation
+					<MicAudioLines className="text-white" />
+				</button>
 
-			<button
-				onClick={handleShowDictatorModal}
-				className="md:absolute relative md:m-3 m-0 left-0 top-0 flex flex-row items-center gap-3 px-4 py-2 bg-blue-600 text-white rounded-full cursor-pointer border border-transparent hover:border-white hover:bg-blue-700 transition "
-			>
-				Dictation
-				<MicAudioLines className="text-white" />
-			</button>
+				{isDictatorModalOpen && (
+					<DictatorModal
+						closeModal={handleCloseModal}
+						handleScriptUpdate={handleScriptUpdateForDictation}
+					/>
+				)}
 
-			{isDictatorModalOpen && (
-				<DictatorModal
-					closeModal={handleCloseModal}
-					handleScriptUpdate={handleScriptUpdateForDictation}
+				<TipTap
+					editor={editor}
+					styleClass="h-[100dvh] md:max-w-2/3 max-w-full w-full rounded-xl bg-white dark:bg-black dark:text-white border border-gray-300 dark:border-gray-800 p-4 [&_.ProseMirror]:outline-none [&_.ProseMirror:focus]:outline-none"
 				/>
-			)}
-
-			<TipTap
-				editor={editor}
-				styleClass="h-[100dvh] md:max-w-2/3 max-w-full w-full rounded-xl bg-white dark:bg-black dark:text-white border border-gray-300 dark:border-gray-800 p-4 [&_.ProseMirror]:outline-none [&_.ProseMirror:focus]:outline-none"
-			/>
-		</>
+			</>
+		)
 	);
 };
 
