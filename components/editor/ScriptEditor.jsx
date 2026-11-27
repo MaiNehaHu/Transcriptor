@@ -143,7 +143,7 @@ const ScriptEditor = () => {
 				console.log("Error in fetching script: ", error);
 			} finally {
 				// setLoadingStatus(false);
-				dispatch(setScriptLoading(true));
+				dispatch(setScriptLoading(false));
 			}
 		}
 

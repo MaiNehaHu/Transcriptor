@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-	script: null,
+	data: null,
 	loadingScript: false,
 	failedScriptFetching: false,
 };
@@ -11,7 +11,7 @@ const scriptSlice = createSlice({
 	initialState,
 	reducers: {
 		setActiveScript: (state, action) => {
-			state.script = action.payload;
+			state.data = action.payload;
 		},
 
 		setScriptLoading: (state, action) => {

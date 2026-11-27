@@ -12,7 +12,7 @@ import { setSelectedCharacter } from "@/store/slices/editorSlice";
 const ListWrapper = ({ children }) => {
 	const router = useRouter();
 	const dispatch = useDispatch();
-	const script = useSelector((state) => state.script.script);
+	const script = useSelector((state) => state.script.data);
 
 	const [characterId, setCharacterId] = useState();
 	const [isAddOpenModal, setIsAddOpenModal] = useState(false);
